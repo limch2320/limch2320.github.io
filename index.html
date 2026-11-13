@@ -198,7 +198,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--rule);display
     <div class="lens">
       <div class="lens-k">Why, from the inside</div>
       <p>Reading activations to see how refusal and abstention are represented, and what changes when those representations are edited.</p>
-      <div class="refs"><a class="ref" href="#p1">P1</a><a class="ref" href="#c4">C4</a></div>
+      <div class="refs"><a class="ref" href="#i1">I1</a><a class="ref" href="#c4">C4</a></div>
     </div>
   </div>
 </section>
@@ -242,12 +242,13 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--rule);display
 <script>
 const ME = "Changhoon Lim";
 const PUBS = [
-  {id:"p1", type:"review", tag:"P1", year:2026,
+  {id:"i1", type:"intl", tag:"I1", year:2027,
    title:"Abstention is not Refusal, But It Affects Safety of Large Language Models",
    authors:["Changhoon Lim","Seunghan Kim","Minyeong Choe","Haehyun Cho","Hyunil Kim*"],
-   venue:"Under review", venueDet:"ACL Rolling Review, 2026",
+   venue:"Findings of the Association for Computational Linguistics: EACL 2027", short:"Findings of EACL 2027", venueDet:"Athens, Greece, Mar. 2027",
+   booktitle:"Findings of the Association for Computational Linguistics: EACL 2027",
    tldr:"LLM abstention and safety refusal share a partially overlapping activation direction. Suppressing it — even when it is derived only from benign data — breaks safety refusal on harmful prompts.",
-   pills:[["Under review","review"],["1st author",""]], first:true, selected:true},
+   pills:[["Findings of EACL 2027","review"],["1st author",""]], first:true, selected:true},
 
   {id:"j4", type:"journal", tag:"J4", year:2026,
    title:"Backdoor Vulnerability Analysis of Quantized LLMs in Lightweight Fine-Tuning Environments",
@@ -319,11 +320,11 @@ const PUBS = [
    pills:[], first:true},
 ];
 
-const GROUPS = [{type:"review",label:"Under review"},{type:"journal",label:"Journal articles"},{type:"conf",label:"Conference papers · domestic"}];
-const TABS = [{key:"all",label:"All"},{key:"journal",label:"Journals"},{key:"conf",label:"Conferences"},{key:"review",label:"Under review"}];
+const GROUPS = [{type:"intl",label:"International conference papers"},{type:"journal",label:"Journal articles"},{type:"conf",label:"Domestic conference papers"}];
+const TABS = [{key:"all",label:"All"},{key:"journal",label:"Journals"},{key:"conf",label:"Conferences"}];
 
 let state = {tab:"all", firstOnly:false};
-try{ const s = JSON.parse(localStorage.getItem("pubfilter")||"null"); if(s) state = {...state, ...s}; }catch(e){}
+try{ const s = JSON.parse(localStorage.getItem("pubfilter")||"null"); if(s) state = {...state, ...s}; if(!["all","journal","conf"].includes(state.tab)) state.tab="all"; }catch(e){}
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pill = ([t,c]) => `<span class="pill ${c}">${esc(t)}</span>`;
@@ -340,16 +341,17 @@ function bibtex(p){
   const au = p.authors.map(a => { const n=a.replace(/[†*]/g,"").split(" "); return n.pop()+", "+n.join(" "); }).join(" and ");
   const f = [["title",`{${p.title}}`],["author",au],["year",p.year]];
   if(p.type==="journal"){ f.push(["journal",p.journal],["volume",p.vol],["number",p.num],["pages",p.pages]); if(p.doi) f.push(["doi",p.doi]); }
+  else if(p.type==="intl"){ f.push(["booktitle",p.booktitle]); }
   else if(p.type==="conf"){ f.push(["booktitle",p.booktitle],["note",p.translated?"In Korean; title translated":"In Korean"]); }
-  else f.push(["note","Under review"]);
-  const kind = p.type==="journal"?"article":p.type==="conf"?"inproceedings":"unpublished";
+  else f.push(["note","Under review at EACL 2027"]);
+  const kind = p.type==="journal"?"article":(p.type==="conf"||p.type==="intl")?"inproceedings":"unpublished";
   return `@${kind}{${key},\n` + f.map(([k,v]) => `  ${k} = {${v}}`).join(",\n") + "\n}";
 }
 
 function renderStats(){
   const c = t => PUBS.filter(p=>p.type===t).length;
   document.getElementById("stats").innerHTML = [
-    [c("journal"),"journal articles · 1 SCIE"],[c("conf"),"conference papers"],[c("review"),"under review · ACL Rolling Review"],["'25","Best Paper Award","award"]
+    [c("journal"),"journal articles · 1 SCIE"],[c("intl"),"international conference · Findings of EACL"],[c("conf"),"domestic conference papers"],["'25","Best Paper Award","award"]
   ].map(([n,l,cls]) => `<div class="stat ${cls||""}"><b>${n}</b><span>${l}</span></div>`).join("");
 }
 function renderSelected(){
@@ -377,7 +379,7 @@ function entry(p){
   </li>`;
 }
 function renderList(){
-  const match = (p,tab) => (tab==="all"||p.type===tab) && (!state.firstOnly||p.first);
+  const match = (p,tab) => (tab==="all"||p.type===tab||(tab==="conf"&&p.type==="intl")) && (!state.firstOnly||p.first);
   document.getElementById("tabs").innerHTML = TABS.map(t =>
     `<button type="button" data-tab="${t.key}" aria-pressed="${state.tab===t.key}">${t.label}<span class="n">${PUBS.filter(p=>match(p,t.key)).length}</span></button>`).join("");
   document.getElementById("firstOnly").checked = state.firstOnly;
