@@ -285,6 +285,16 @@ const PUBS = [
    tldr:"Measures how well language models withstand backdoor attacks when they are trained collaboratively under federated learning.",
    pills:[["SCIE","line"],["Co-first author",""]], first:true, selected:true},
 
+  {id:"a1", type:"article", tag:"A1", year:2026,
+   title:"Technical Principles and Applicability of Mechanistic Interpretability for Enhancing AI Safety",
+   translated:true,
+   orig:"AI 안전성 강화를 위한 기계적 해석가능성의 기술적 원리 및 적용 가능성 분석",
+   authors:["Changhoon Lim","Minyeong Choe","Hyunil Kim"],
+   venue:"Review of KIISC", venueDet:"36(2), pp. 29–35, 2026",
+   journal:"Review of the Korea Institute of Information Security \\& Cryptology", vol:36, num:2, pages:"29--35",
+   url:"https://scholar.google.com/citations?view_op=view_citation&hl=ko&user=RYqF5QkAAAAJ&citation_for_view=RYqF5QkAAAAJ:Y0pCki6q_DkC",
+   pills:[["Review article","line"],["1st author",""]], first:true},
+
   {id:"c4", type:"conf", tag:"C4", year:2026,
    title:"Identifying Safety-Removed Variants of Korean LLMs via Refusal-Direction Weight Analysis",
    orig:"거부 방향 기반 가중치 분석을 이용한 국내 LLM의 안전장치 제거 변조 식별",
@@ -320,11 +330,11 @@ const PUBS = [
    pills:[], first:true},
 ];
 
-const GROUPS = [{type:"intl",label:"International conference papers"},{type:"journal",label:"Journal articles"},{type:"conf",label:"Domestic conference papers"}];
-const TABS = [{key:"all",label:"All"},{key:"journal",label:"Journals"},{key:"conf",label:"Conferences"}];
+const GROUPS = [{type:"intl",label:"International conference papers"},{type:"journal",label:"Journal articles"},{type:"conf",label:"Domestic conference papers"},{type:"article",label:"Reviews & articles"}];
+const TABS = [{key:"all",label:"All"},{key:"journal",label:"Journals"},{key:"conf",label:"Conferences"},{key:"article",label:"Articles"}];
 
 let state = {tab:"all", firstOnly:false};
-try{ const s = JSON.parse(localStorage.getItem("pubfilter")||"null"); if(s) state = {...state, ...s}; if(!["all","journal","conf"].includes(state.tab)) state.tab="all"; }catch(e){}
+try{ const s = JSON.parse(localStorage.getItem("pubfilter")||"null"); if(s) state = {...state, ...s}; if(!["all","journal","conf","article"].includes(state.tab)) state.tab="all"; }catch(e){}
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pill = ([t,c]) => `<span class="pill ${c}">${esc(t)}</span>`;
@@ -340,11 +350,11 @@ function bibtex(p){
   const key = last + p.year + p.title.split(/\s+/).find(w => w.length > 3).toLowerCase().replace(/[^a-z]/g,"");
   const au = p.authors.map(a => { const n=a.replace(/[†*]/g,"").split(" "); return n.pop()+", "+n.join(" "); }).join(" and ");
   const f = [["title",`{${p.title}}`],["author",au],["year",p.year]];
-  if(p.type==="journal"){ f.push(["journal",p.journal],["volume",p.vol],["number",p.num],["pages",p.pages]); if(p.doi) f.push(["doi",p.doi]); }
+  if(p.type==="journal"||p.type==="article"){ f.push(["journal",p.journal],["volume",p.vol],["number",p.num],["pages",p.pages]); if(p.doi) f.push(["doi",p.doi]); if(p.type==="article") f.push(["note","In Korean; title translated"]); }
   else if(p.type==="intl"){ f.push(["booktitle",p.booktitle]); }
   else if(p.type==="conf"){ f.push(["booktitle",p.booktitle],["note",p.translated?"In Korean; title translated":"In Korean"]); }
   else f.push(["note","Under review at EACL 2027"]);
-  const kind = p.type==="journal"?"article":(p.type==="conf"||p.type==="intl")?"inproceedings":"unpublished";
+  const kind = (p.type==="journal"||p.type==="article")?"article":(p.type==="conf"||p.type==="intl")?"inproceedings":"unpublished";
   return `@${kind}{${key},\n` + f.map(([k,v]) => `  ${k} = {${v}}`).join(",\n") + "\n}";
 }
 
