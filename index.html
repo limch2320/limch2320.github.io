@@ -248,6 +248,7 @@ const PUBS = [
    venue:"Findings of the Association for Computational Linguistics: EACL 2027", short:"Findings of EACL 2027", venueDet:"Athens, Greece, Mar. 2027",
    booktitle:"Findings of the Association for Computational Linguistics: EACL 2027",
    tldr:"LLM abstention and safety refusal share a partially overlapping activation direction. Suppressing it — even when it is derived only from benign data — breaks safety refusal on harmful prompts.",
+   arxiv:"2611.35741",
    pills:[["Findings of EACL 2027","review"],["1st author",""]], first:true, selected:true},
 
   {id:"j4", type:"journal", tag:"J4", year:2026,
@@ -351,7 +352,7 @@ function bibtex(p){
   const au = p.authors.map(a => { const n=a.replace(/[†*]/g,"").split(" "); return n.pop()+", "+n.join(" "); }).join(" and ");
   const f = [["title",`{${p.title}}`],["author",au],["year",p.year]];
   if(p.type==="journal"||p.type==="article"){ f.push(["journal",p.journal],["volume",p.vol],["number",p.num],["pages",p.pages]); if(p.doi) f.push(["doi",p.doi]); if(p.type==="article") f.push(["note","In Korean; title translated"]); }
-  else if(p.type==="intl"){ f.push(["booktitle",p.booktitle]); }
+  else if(p.type==="intl"){ f.push(["booktitle",p.booktitle]); if(p.arxiv) f.push(["eprint",p.arxiv],["archivePrefix","arXiv"]); }
   else if(p.type==="conf"){ f.push(["booktitle",p.booktitle],["note",p.translated?"In Korean; title translated":"In Korean"]); }
   else f.push(["note","Under review at EACL 2027"]);
   const kind = (p.type==="journal"||p.type==="article")?"article":(p.type==="conf"||p.type==="intl")?"inproceedings":"unpublished";
@@ -375,7 +376,7 @@ function renderSelected(){
   }).join("");
 }
 function entry(p){
-  const link = p.doi ? `<a href="https://doi.org/${esc(p.doi)}">DOI ↗</a>` : p.url ? `<a href="${esc(p.url)}">Link ↗</a>` : "";
+  const link = p.doi ? `<a href="https://doi.org/${esc(p.doi)}">DOI ↗</a>` : p.arxiv ? `<a href="https://arxiv.org/abs/${esc(p.arxiv)}">arXiv ↗</a>` : p.url ? `<a href="${esc(p.url)}">Link ↗</a>` : "";
   return `<li class="pub" id="${p.id}">
     <span class="tag">${p.tag}</span>
     <div>
